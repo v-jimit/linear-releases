@@ -1,0 +1,126 @@
+{
+  "manifestVersion": 2,
+  "id": "linear-releases",
+  "name": "Linear Releases",
+  "version": "0.2.0",
+  "description": "Work and ship Linear Releases from Orca: start each issue as an agent workspace, watch progress, check readiness and ship, kept in two-way sync with Linear.",
+  "license": "MIT",
+  "author": {
+    "name": "v-jimit",
+    "url": "https://github.com/v-jimit"
+  },
+  "repository": "https://github.com/v-jimit/linear-releases",
+  "homepage": "https://github.com/v-jimit/linear-releases",
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "releases",
+        "title": "Linear Releases",
+        "icon": "rocket",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "linear-releases.sync",
+        "title": "Linear Releases: Sync now"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "releases",
+        "text": "Releases",
+        "icon": "rocket",
+        "tooltip": "Linear Releases. Press to sync now.",
+        "command": "linear-releases.sync"
+      }
+    ],
+    "settings": [
+      {
+        "key": "pollSeconds",
+        "title": "Check Linear every (seconds)",
+        "description": "How often Orca pulls release changes from Linear. Edits made in Orca are sent at once.",
+        "type": "integer",
+        "default": 60,
+        "minimum": 30,
+        "maximum": 3600
+      },
+      {
+        "key": "pipelines",
+        "title": "Pipelines to show",
+        "description": "Comma-separated pipeline names, such as \"Web App, Mobile App\". Leave empty for all.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "teamProjects",
+        "title": "Linear team \u2192 Orca project",
+        "description": "Where each team's issues start, as TEAM=project pairs: \"ENG=web, MOB=ios-app\". Teams not listed ask the first time, and can remember the answer.",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "agent",
+        "title": "Agent to start",
+        "description": "The agent Orca starts on an issue, such as claude or codex.",
+        "type": "string",
+        "default": "claude"
+      },
+      {
+        "key": "startPrompt",
+        "title": "Prompt for a started issue",
+        "description": "Sent to the agent. {identifier}, {title} and {url} are filled in. Leave empty for the default, which asks before posting comments or mentioning anyone.",
+        "type": "string",
+        "default": "",
+        "multiline": true
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      },
+      {
+        "on": "workspace.created"
+      },
+      {
+        "on": "workspace.removed"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "secrets:own"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "notifications:show"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:create"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "agent:launch"
+    }
+  ]
+}
